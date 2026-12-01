@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071a39">
+<title>Gamer Zone</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061329;color:#f4f8ff;font-family:system-ui,Arial,sans-serif}
+header{padding:24px 18px;background:linear-gradient(135deg,#071a39,#104b91);text-align:center;border-bottom:1px solid #2866a7}
+h1{margin:0;color:#66baff;letter-spacing:2px;font-size:2rem}header p{margin:7px 0 0;color:#c5ddff}
+main{max-width:760px;margin:auto;padding:16px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.panel,.stat{background:#102441;border:1px solid #24466d;border-radius:16px;padding:16px;margin:12px 0}
+.stat small{color:#a9c8ec}.stat strong{display:block;font-size:1.6rem;margin-top:5px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px 0}
+button{border:0;border-radius:11px;padding:12px 10px;background:#1674d1;color:white;font-weight:700;cursor:pointer}
+nav button{background:#183454;font-size:.82rem}nav button.active{background:#1674d1}
+button:disabled{opacity:.5;cursor:not-allowed}.wheel{width:210px;height:210px;border-radius:50%;margin:16px auto;background:conic-gradient(#2589ef 0 60deg,#163c68 60deg 120deg,#2589ef 120deg 180deg,#163c68 180deg 240deg,#2589ef 240deg 300deg,#163c68 300deg);border:8px solid #8bcaff;display:grid;place-items:center;box-shadow:0 0 28px #1674d188}
+.wheel span{background:#071a39;border-radius:50%;padding:28px;font-weight:900}
+.center{text-align:center}.muted{color:#a9c8ec;font-size:.9rem}.challenge{display:flex;justify-content:space-between;gap:12px;align-items:center}.challenge p{margin:5px 0;color:#b9cee7}.hidden{display:none}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #45698e;background:#081a30;color:white;margin:7px 0}
+footer{text-align:center;color:#8caacb;padding:22px;font-size:.8rem}
+</style>
+</head>
+<body>
+<header><h1>🎮 GAMER ZONE</h1><p>PLAY • COMPETE • WIN</p></header>
+<main>
+<div class="stats">
+ <div class="stat"><small>VIRTUAL COINS</small><strong id="coins">100 🪙</strong></div>
+ <div class="stat"><small>POINTS</small><strong id="points">0 🏆</strong></div>
+</div>
+<nav>
+ <button class="active" data-tab="home">Home</button><button data-tab="spin">Spin</button><button data-tab="challenges">Challenges</button><button data-tab="board">Leaderboard</button>
+</nav>
+<section id="home" class="panel">
+ <h2>Welcome to Gamer Zone!</h2><p class="muted">A place for GTA, football games, quizzes and friendly challenges.</p>
+ <button onclick="show('spin')">🎡 Try the spin wheel</button>
+ <button onclick="show('challenges')">🎮 View challenges</button>
+ <p class="muted">Coins and points are for fun only. No cash betting or cash prizes.</p>
+</section>
+<section id="spin" class="panel hidden center">
+ <h2>🎡 Spin & Win</h2><div class="wheel"><span>SPIN!</span></div>
+ <p id="spinResult" aria-live="polite">Spend 5 virtual coins for a spin.</p>
+ <button id="spinBtn" onclick="spin()">SPIN NOW — 5 COINS</button>
+ <p class="muted">Possible bonus: 0, 5, 10, 15, 20 or 30 virtual coins.</p>
+</section>
+<section id="challenges" class="panel hidden">
+ <h2>🎮 Challenges</h2><div id="challengeList"></div>
+ <p class="muted">Only mark a challenge complete after you have done it.</p>
+</section>
+<section id="board" class="panel hidden">
+ <h2>🏆 Leaderboard</h2><p class="muted">This starter version shows scores on this device only.</p>
+ <div id="leaderboard"></div>
+ <label for="playerName">Your player name</label><input id="playerName" maxlength="20" placeholder="Enter a nickname">
+ <button onclick="saveName()">Save nickname</button>
+</section>
+</main>
+<footer>Gamer Zone • Friendly gaming community • Virtual points only</footer>
+<script>
+const tasks=[["GTA San Andreas","Complete a mission",30],["FIFA / EA SPORTS FC","Score 3 goals",25],["eFootball","Win a match",35],["Gaming Quiz","Answer a gaming question",20]];
+let data;try{data=JSON.parse(localStorage.getItem("gamerZoneData"))||{coins:100,points:0,done:[],name:"You"}}catch(e){data={coins:100,points:0,done:[],name:"You"}}
+function save(){localStorage.setItem("gamerZoneData",JSON.stringify(data));render()}
+function render(){
+ document.getElementById("coins").textContent=data.coins+" 🪙";
+ document.getElementById("points").textContent=data.points+" 🏆";
+ document.getElementById("challengeList").innerHTML=tasks.map((t,i)=>`<div class="panel challenge"><div><b>${t[0]}</b><p>${t[1]} • +${t[2]} coins</p></div><button ${data.done.includes(i)?"disabled":""} onclick="complete(${i})">${data.done.includes(i)?"Done ✓":"Complete"}</button></div>`).join("");
+ document.getElementById("leaderboard").innerHTML=`<div class="row panel"><b>🥇 ${escapeHtml(data.name)}</b><b>${data.points} pts</b></div>`;
+ document.getElementById("playerName").value=data.name;
+ document.getElementById("spinBtn").disabled=data.coins<5;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(tab){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function spin(){if(data.coins<5)return;data.coins-=5;const prize=[0,5,10,15,20,30][Math.floor(Math.random()*6)];data.coins+=prize;document.getElementById("spinResult").textContent=prize?`You won ${prize} virtual coins! 🎉`:"No bonus this time. Try again!";save()}
+function complete(i){if(data.done.includes(i))return;data.done.push(i);data.coins+=tasks[i][2];data.points+=tasks[i][2];save()}
+function saveName(){let n=document.getElementById("playerName").value.trim().slice(0,20);if(n){data.name=n;save()}}
+render();
+</script>
+</body></html>
